@@ -358,14 +358,17 @@ import { FormsModule } from '@angular/forms';
 - `@Input` — Parent to Child
 - `@Output` (EventEmitter) — Child to Parent
 
-**Inside parent HTML:**
+**Parent Template:**
 ```html
 <app-input-output [item]="currentItem" (newItemEvent)="addItem($event)">
 </app-input-output>
 ```
 
-**Child Template:**
+**Child Component:**
 ```typescript
+import { Input, Output, EventEmitter } from '@angular/core';
+
+@Input() item: string = '';
 @Output() newItemEvent = new EventEmitter<string>();
 
 addNewItem(value: string) {
@@ -375,12 +378,14 @@ addNewItem(value: string) {
 
 **Child HTML:**
 ```html
+<p>Current item: {{ item }}</p>
 <input type="text" id="item-input" #newItem>
-<button type="button" (click)="addNewItem(newItem.value)">
+<button type="button" (click)="addNewItem(newItem.value)">Add item</button>
 ```
 
 **Parent Component:**
 ```typescript
+currentItem = 'item1';
 items = ['item1', 'item2', 'item3', 'item4'];
 
 addItem(newItem: string) {
@@ -388,11 +393,7 @@ addItem(newItem: string) {
 }
 ```
 
-**Parent Template:**
-```html
-<app-item-output (newItemEvent)="addItem($event)">
-</app-item-output>
-```
+The parent passes `currentItem` to the child's `item` input. The child displays it and emits new items back to the parent.
 
 ---
 
@@ -443,19 +444,17 @@ addItem(newItem: string) {
 
 ## How Angular Loads the Application
 
-1. **angular.json** — contains various properties and configuration of Angular project
-   - It has reference to `main.ts`
-   - Builder looks for this file; mentions it in angular.json
+1. **angular.json** — configures the Angular CLI build, including the `main.ts` entry point. It is used at build time, not loaded by the browser.
 
-2. **main.ts** — entry section
-   - Calls `bootstrapModule(AppModule)`
-   - Tells how to bootstrap via app
-   - Can be changed to other module
+2. **index.html** — loads in the browser and contains the root element, typically `<app-root>`, and the generated JavaScript bundles.
 
-3. **AppModule** — contains bootstrap: `AppComponent`
-   - Contains import array for sub-modules
-   - Contains declaration array for sub-components
-   - Then `index.html` loaded
+3. **main.ts** — runs from the generated bundles and calls `bootstrapModule(AppModule)` to bootstrap the application.
+
+4. **AppModule** — specifies `AppComponent` in its `bootstrap` array.
+   - Its `imports` array lists other modules.
+   - Its `declarations` array lists components, directives, and pipes belonging to the module.
+
+5. **AppComponent** — Angular creates the root component and renders it in the matching `<app-root>` element.
 
 ---
 
@@ -1881,4 +1880,3 @@ expect(spy).toHaveBeenCalled()    // spy was called
 ---
 
 *End of Angular 9 Notes*
-
