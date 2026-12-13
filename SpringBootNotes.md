@@ -456,7 +456,8 @@ server.port=0          # random port (useful for testing)
 - Prevents unwanted/malformed data
 - Supports **custom annotations** for custom validation logic
 
-Integrate by annotating entity fields with constraints, then adding `@Valid` to the request body in the controller. A failed check returns a 400 response before the handler runs.
+Integrate by annotating entity fields with constraints, then adding `@Valid` to the request body in the controller.
+A failed check returns a 400 response before the handler runs.
 
 ```java
 @Entity
@@ -485,7 +486,8 @@ public class ContactController {
 
 Use `@Validated` on the class (not on the entity) to validate method parameters such as `@RequestParam` or `@PathVariable` constraints.
 
-When `@Valid` fails, Spring throws `MethodArgumentNotValidException`. Handle it in a `@ControllerAdvice` to return the field errors as a readable 400 response:
+When `@Valid` fails, Spring throws `MethodArgumentNotValidException`.
+Handle it in a `@ControllerAdvice` to return the field errors as a readable 400 response:
 
 ```java
 @RestControllerAdvice
@@ -502,9 +504,11 @@ public class ValidationExceptionHandler {
 }
 ```
 
-For a request with a blank name and invalid email, the response body is `{"name":"Name is required","email":"Email must be valid"}`. Violations from `@Validated` method parameters throw `ConstraintViolationException` instead, which can be handled the same way.
+For a request with a blank name and invalid email, the response body is `{"name":"Name is required","email":"Email must be valid"}`.
+Violations from `@Validated` method parameters throw `ConstraintViolationException` instead, which can be handled the same way.
 
-Alternatively, handle the errors inside the controller by declaring an `Errors` (or `BindingResult`) parameter directly after the `@Valid` argument. Spring then passes the failures to the method instead of throwing `MethodArgumentNotValidException`:
+Alternatively, handle the errors inside the controller by declaring an `Errors` (or `BindingResult`) parameter
+directly after the `@Valid` argument. Spring then passes the failures to the method instead of throwing `MethodArgumentNotValidException`:
 
 ```java
 @PostMapping
@@ -524,7 +528,8 @@ public ResponseEntity<?> create(@Valid @RequestBody Contact contact, Errors erro
 
 `@Validated` has three placements:
 
-- **On a class:** enables method-level validation for the bean, so constraints on method parameters (such as `@RequestParam` or `@PathVariable`) are checked. Spring Boot registers the required post-processor when the validation starter is present.
+- **On a class:** enables method-level validation for the bean, so constraints on method parameters
+  (such as `@RequestParam` or `@PathVariable`) are checked. Spring Boot registers the required post-processor when the validation starter is present.
 - **On a method:** applies the same method-level validation to that method only.
 - **On a parameter:** validates that argument, like `@Valid`, and selects validation groups.
 
@@ -551,9 +556,11 @@ public class ContactController {
 }
 ```
 
-Violations of parameter constraints throw `ConstraintViolationException`, which the `@ControllerAdvice` above can handle. Use `@Valid` for ordinary bean validation and `@Validated` when you need method-level checks or validation groups.
+Violations of parameter constraints throw `ConstraintViolationException`, which the `@ControllerAdvice` above can handle.
+Use `@Valid` for ordinary bean validation and `@Validated` when you need method-level checks or validation groups.
 
-`OnCreate` is a marker interface used to group constraints. Each constraint can belong to one or more groups, so the same entity can be validated differently for create and update:
+`OnCreate` is a marker interface used to group constraints.
+Each constraint can belong to one or more groups, so the same entity can be validated differently for create and update:
 
 ```java
 public interface OnCreate {}
@@ -589,7 +596,9 @@ public class ContactController {
 }
 ```
 
-When groups are specified, only constraints in those groups are checked. A constraint with no `groups` belongs to `Default`, which is not checked when `OnCreate` or `OnUpdate` is passed, so put every constraint in a group you validate.
+When groups are specified, only constraints in those groups are checked.
+A constraint with no `groups` belongs to `Default`, which is not checked when `OnCreate` or `OnUpdate` is passed,
+so put every constraint in a group you validate.
 
 ---
 
@@ -880,7 +889,8 @@ public class SeedDataLoader implements CommandLineRunner {
 
 ## Spring Data
 
-Spring Data is a family of Spring projects that standardizes common persistence operations across technologies such as JPA, MongoDB, JDBC, and Cassandra. It reduces repository boilerplate while allowing each module to provide technology-specific features.
+Spring Data is a family of Spring projects that standardizes common persistence operations across technologies
+such as JPA, MongoDB, JDBC, and Cassandra. It reduces repository boilerplate while allowing each module to provide technology-specific features.
 
 ### Repository Interfaces
 
@@ -893,7 +903,8 @@ Spring Data is a family of Spring projects that standardizes common persistence 
 | `ListPagingAndSortingRepository<T, ID>` | Paging and sorting operations that return `List` where applicable |
 | `JpaRepository<T, ID>` | JPA-specific repository combining CRUD, paging, sorting, and additional JPA operations |
 
-Spring Data modules may provide their own repository interfaces, such as `MongoRepository`. The `@Repository` stereotype and the Spring Data `Repository` interface are different: one is an annotation, the other is an interface contract.
+Spring Data modules may provide their own repository interfaces, such as `MongoRepository`.
+The `@Repository` stereotype and the Spring Data `Repository` interface are different: one is an annotation, the other is an interface contract.
 
 ### Spring Data JPA Setup
 
@@ -906,7 +917,8 @@ Spring Boot applications can add the JPA starter, which brings Spring Data JPA a
 </dependency>
 ```
 
-Mark persistent classes with `@Entity` and define a repository interface for each entity. Spring Data supplies the repository implementation at runtime:
+Mark persistent classes with `@Entity` and define a repository interface for each entity.
+Spring Data supplies the repository implementation at runtime:
 
 ```java
 @Entity
@@ -920,11 +932,15 @@ public interface ContactRepository extends CrudRepository<Contact, Long> {
 }
 ```
 
-Spring Boot usually discovers entities and repositories under the application class's package automatically. Use `@EntityScan` or `@EnableJpaRepositories` when they are outside the default scan. Inject repositories into services to perform persistence operations.
+Spring Boot usually discovers entities and repositories under the application class's package automatically.
+Use `@EntityScan` or `@EnableJpaRepositories` when they are outside the default scan.
+Inject repositories into services to perform persistence operations.
 
 ### Derived Query Methods
 
-Spring Data JPA derives queries by parsing repository method names. The part before the first `By` describes the operation (such as `find`, `count`, or `exists`); the criteria after `By` use entity properties and can be combined with `And` and `Or`.
+Spring Data JPA derives queries by parsing repository method names.
+The part before the first `By` describes the operation (such as `find`, `count`, or `exists`);
+the criteria after `By` use entity properties and can be combined with `And` and `Or`.
 
 ```java
 Optional<Person> findByEmail(String email);
@@ -933,11 +949,15 @@ List<Person> findDistinctByAgeGreaterThanOrderByNameAsc(int age);
 List<Person> findByNameContainingIgnoreCase(String text);
 ```
 
-Common criteria keywords include `Is`/`Equals`, `Between`, `LessThan`, `GreaterThan`, `IsNull`, `IsNotNull`, `Like`, `StartingWith`, `EndingWith`, `Containing`, `In`, `NotIn`, `True`, `False`, `Not`, and `IgnoreCase`. `OrderBy<Property>Asc` or `Desc` specifies static ordering in the method name.
+Common criteria keywords include `Is`/`Equals`, `Between`, `LessThan`, `GreaterThan`, `IsNull`, `IsNotNull`, `Like`,
+`StartingWith`, `EndingWith`, `Containing`, `In`, `NotIn`, `True`, `False`, `Not`, and `IgnoreCase`.
+`OrderBy<Property>Asc` or `Desc` specifies static ordering in the method name.
 
 ### JPA Auditing
 
-Spring Data auditing records who created or last modified an entity and when. Put the auditing fields in a `@MappedSuperclass`, register `AuditingEntityListener`, provide an `AuditorAware` bean for the user fields, and enable auditing.
+Spring Data auditing records who created or last modified an entity and when.
+Put the auditing fields in a `@MappedSuperclass`, register `AuditingEntityListener`, provide an `AuditorAware` bean
+for the user fields, and enable auditing.
 
 #### 1. Base entity with audit columns
 
@@ -1029,11 +1049,14 @@ public class EazyschoolApplication {
 }
 ```
 
-`createdAt`, `updatedAt`, `createdBy`, and `updatedBy` are then populated automatically on save and update. Setting the bean name through `@Component("auditAwareImpl")` must match `auditorAwareRef`. Spring Boot 2.0 uses `javax.*` imports and Lombok is optional; replace `@Data` with getters and setters if Lombok is not used.
+`createdAt`, `updatedAt`, `createdBy`, and `updatedBy` are then populated automatically on save and update.
+Setting the bean name through `@Component("auditAwareImpl")` must match `auditorAwareRef`.
+Spring Boot 2.0 uses `javax.*` imports and Lombok is optional; replace `@Data` with getters and setters if Lombok is not used.
 
 ### Custom Bean Validation
 
-For business-specific validation, define a constraint annotation linked to a `ConstraintValidator`, then apply it to a model field. The annotation must define `message`, `groups`, and `payload`; the validator implements the rule in `isValid`.
+For business-specific validation, define a constraint annotation linked to a `ConstraintValidator`, then apply it to a model field.
+The annotation must define `message`, `groups`, and `payload`; the validator implements the rule in `isValid`.
 
 ```java
 @Documented
@@ -1055,7 +1078,8 @@ public class StrongPasswordValidator
 }
 ```
 
-Apply it alongside standard constraints when appropriate; for example, use `@NotBlank` separately if the custom validator treats `null` as valid so constraints remain composable.
+Apply it alongside standard constraints when appropriate; for example, use `@NotBlank` separately
+if the custom validator treats `null` as valid so constraints remain composable.
 
 ---
 
@@ -1065,7 +1089,8 @@ Apply it alongside standard constraints when appropriate; for example, use `@Not
 
 #### One-to-One
 
-A one-to-one relationship associates one entity record with one record in another entity. The owning side typically stores the foreign key using `@JoinColumn`:
+A one-to-one relationship associates one entity record with one record in another entity.
+The owning side typically stores the foreign key using `@JoinColumn`:
 
 ```java
 @Entity
@@ -1078,9 +1103,12 @@ class Person {
 
 #### Fetch and Cascade Options
 
-`FetchType.LAZY` defers loading a related entity until it is accessed; `FetchType.EAGER` requests that it be loaded with its owner. JPA defaults to `EAGER` for to-one relationships and `LAZY` for to-many relationships. Lazy loading may depend on provider behavior and access within an open persistence context.
+`FetchType.LAZY` defers loading a related entity until it is accessed; `FetchType.EAGER` requests that it be loaded with its owner.
+JPA defaults to `EAGER` for to-one relationships and `LAZY` for to-many relationships.
+Lazy loading may depend on provider behavior and access within an open persistence context.
 
-Cascade options propagate selected entity state changes from parent to related entities. There is no cascade by default; use cascading when the related entity's lifecycle is genuinely owned by the parent.
+Cascade options propagate selected entity state changes from parent to related entities.
+There is no cascade by default; use cascading when the related entity's lifecycle is genuinely owned by the parent.
 
 | Cascade type | Propagated operation |
 |--------------|----------------------|
@@ -1107,7 +1135,8 @@ Cascading is performed by Hibernate in the persistence context, not by database 
   |---|---|---|
   | 456 | John | 1 |
 
-- **MERGE:** a detached `person` 456 was renamed `John` to `Johnny`. `save(eazyClass)` with `MERGE` updates the row. Without `MERGE`, the rename is not saved.
+- **MERGE:** a detached `person` 456 was renamed `John` to `Johnny`. `save(eazyClass)` with `MERGE` updates the row.
+  Without `MERGE`, the rename is not saved.
 
   | person | name |
   |---|---|
@@ -1131,7 +1160,9 @@ Cascading is performed by Hibernate in the persistence context, not by database 
 
 #### One-to-Many and Many-to-One
 
-A one-to-many relationship means one parent can be associated with multiple children; each child can belong to one parent. In a bidirectional relationship, the child normally owns the relationship because its table contains the foreign key. `mappedBy` on the parent refers to the child field that owns it.
+A one-to-many relationship means one parent can be associated with multiple children; each child can belong to one parent.
+In a bidirectional relationship, the child normally owns the relationship because its table contains the foreign key.
+`mappedBy` on the parent refers to the child field that owns it.
 
 ```java
 @Entity
@@ -1148,11 +1179,14 @@ class EazyClass {
 }
 ```
 
-`@JoinColumn` specifies the foreign-key column. The `@ManyToOne` side owns the relationship; the `@OneToMany` side is inverse. Choose cascade and fetch settings according to the required lifecycle and query behavior.
+`@JoinColumn` specifies the foreign-key column.
+The `@ManyToOne` side owns the relationship; the `@OneToMany` side is inverse.
+Choose cascade and fetch settings according to the required lifecycle and query behavior.
 
 #### Many-to-Many
 
-A many-to-many relationship associates multiple records on each side. JPA represents it with a join table. The side declaring `@JoinTable` owns the relationship; the other side uses `mappedBy`.
+A many-to-many relationship associates multiple records on each side. JPA represents it with a join table.
+The side declaring `@JoinTable` owns the relationship; the other side uses `mappedBy`.
 
 ```java
 @Entity
@@ -1208,7 +1242,8 @@ Page<Person> page = personRepository.findByName("John", pageable);
 
 ### Custom Queries
 
-Derived query methods are convenient for straightforward conditions. For custom queries, Spring Data JPA supports `@Query` on repository methods and named queries declared on entity classes.
+Derived query methods are convenient for straightforward conditions.
+For custom queries, Spring Data JPA supports `@Query` on repository methods and named queries declared on entity classes.
 
 JPQL uses entity names and entity fields rather than database table and column names:
 
@@ -1224,7 +1259,8 @@ Use positional parameters such as `?1` or named parameters such as `:age`. For n
 List<Person> findOlderThanNative(@Param("age") int age);
 ```
 
-`@NamedQuery` declares a JPQL query, while `@NamedNativeQuery` declares a native SQL query; both can be placed on an entity. Named queries are useful when keeping query definitions alongside entity metadata.
+`@NamedQuery` declares a JPQL query, while `@NamedNativeQuery` declares a native SQL query; both can be placed on an entity.
+Named queries are useful when keeping query definitions alongside entity metadata.
 
 For repository queries that update or delete data, use `@Modifying` and execute the method within a transaction:
 
@@ -1235,11 +1271,14 @@ For repository queries that update or delete data, use `@Modifying` and execute 
 int deactivateById(@Param("id") long id);
 ```
 
-A transaction groups database operations into one unit of work. With Spring's default transaction rules, unchecked exceptions trigger rollback; configure rollback rules explicitly when checked exceptions must also roll back.
+A transaction groups database operations into one unit of work.
+With Spring's default transaction rules, unchecked exceptions trigger rollback;
+configure rollback rules explicitly when checked exceptions must also roll back.
 
 ## CORS (Cross-Origin Resource Sharing)
 
-CORS is a browser protection that blocks a script from calling a resource on a different origin. It is not an attack. An origin differs when the scheme, domain, or port differs.
+CORS is a browser protection that blocks a script from calling a resource on a different origin.
+It is not an attack. An origin differs when the scheme, domain, or port differs.
 
 - `https://domain1.com` (UI) calling `https://domain2.com` (API) is blocked by default.
 
